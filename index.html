@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رفيق القرآن</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma;background:#f7f2e7;color:#2b2b2b}
+header{background:#3d5a3a;color:#fff;padding:18px 16px;text-align:center}header h1{margin:0;font-size:28px}header p{margin:6px 0 0;opacity:.9}
+nav{display:flex;gap:8px;justify-content:center;padding:12px;background:#fff;position:sticky;top:0;box-shadow:0 2px 8px #0001;flex-wrap:wrap}
+nav button{border:1px solid #3d5a3a;background:#fff;color:#3d5a3a;padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+nav button.active{background:#3d5a3a;color:#fff}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
+textarea,input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font-family:inherit;font-size:16px}
+textarea{min-height:130px}button.primary{background:#c9a227;color:#fff;border:0;padding:12px 20px;border-radius:12px;font-weight:800;cursor:pointer}
+button.ghost{background:#eee;border:0;padding:8px 14px;border-radius:10px;cursor:pointer}
+.badge{display:inline-block;background:#eef3e6;color:#3d5a3a;padding:3px 10px;border-radius:999px;font-size:12px;margin:2px}
+.small{color:#777;font-size:13px}.hidden{display:none}
+.note{border-right:4px solid #c9a227}.orig{background:#fff8e1;padding:10px;border-radius:10px;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>📖 رفيق القرآن</h1><p>تقرأ وتتأمل وتسجّل — والتطبيق يحفظ وينظّم ويربط</p></header>
+<nav>
+<button data-tab="capture" class="active">✍️ التسجيل السريع</button>
+<button data-tab="library">📚 المكتبة</button>
+<button data-tab="files">🗂️ الملفات الموضوعية</button>
+<button data-tab="khatma">📖 الختمات</button>
+<button data-tab="report">📊 التقارير</button>
+<button data-tab="backup">💾 النسخ الاحتياطي</button>
+</nav>
+<main>
+<section id="capture">
+<div class="card"><h2>سجّل ما استوقفك الآن</h2><p class="small">لا توجد حقول إجبارية. اكتب خاطرة من كلمة واحدة أو نصاً طويلاً.</p>
+<textarea id="txt" placeholder="مثال: لماذا استعمل القرآن لفظ «السفينة» في الكهف 71؟"></textarea>
+<div class="grid"><select id="surah"><option value="">سورة (اختياري)</option></select><input id="ayah" placeholder="رقم الآية (اختياري)" type="number"></div>
+<input id="tags" placeholder="وسوم مفصولة بفاصلة - اختياري" style="margin-top:10px">
+<select id="type" style="margin-top:10px"><option value="خاطرة">خاطرة</option><option>سؤال تفسيري</option><option>ملاحظة لغوية</option><option>إعراب</option><option>لطيفة بلاغية</option><option>تدبر</option><option>مقارنة</option><option>خاطرة وجدانية</option><option>فكرة مشروع</option><option>بحث إحصائي</option><option>يحتاج تحقق</option></select>
+<p id="suggest" class="small"></p>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="primary" onclick="saveNote()">💾 حفظ الملاحظة</button><button class="ghost" onclick="startRec()">🎤 تسجيل صوتي</button><button class="ghost" onclick="stopRec()">⏹ إيقاف</button></div>
+<p id="recStatus" class="small"></p><div id="audios"></div></div>
+</section>
+<section id="library" class="hidden"><div class="card"><input id="search" placeholder="🔍 ابحث في النص والوسوم والسورة..." oninput="render()"><p id="stats" class="small"></p></div><div id="list"></div></section>
+<section id="files" class="hidden"><div class="card"><h2>ملف موضوعي جديد</h2><input id="ftitle" placeholder="عنوان الملف مثل: دقة التعبير القرآني"><textarea id="fdesc" placeholder="مقدمة وأسئلة البحث..." style="min-height:80px;margin-top:10px"></textarea><button class="primary" onclick="addFile()" style="margin-top:10px">إنشاء الملف</button></div><div id="fileList"></div></section>
+<section id="khatma" class="hidden"><div class="card"><h2>ختمة جديدة</h2><input id="kname" placeholder="اسم الختمة"><input id="kayat" type="number" placeholder="عدد الآيات المقروءة في هذه الجلسة" style="margin-top:10px"><button class="primary" onclick="addKhatma()" style="margin-top:10px">تسجيل جلسة قراءة</button></div><div id="khatmaList"></div></section>
+<section id="report" class="hidden"><div class="card"><h2>تقرير دوري</h2><p class="small">يُبنى التقرير من بياناتك فقط، مع التمييز بين: موثّق / اجتهاد شخصي / مسألة مفتوحة.</p><button class="primary" onclick="genReport()">توليد تقرير الآن</button></div><div id="reportOut"></div></section>
+<section id="backup" class="hidden"><div class="card"><h2>النسخ الاحتياطي</h2><p class="small">بياناتك محفوظة في هذا التطبيق. صدّر نسخة للاحتفاظ بها.</p><button class="primary" onclick="exportData()">⬇ تصدير JSON</button> <input type="file" id="importFile" accept=".json" onchange="importData(event)"><p class="small" style="margin-top:12px">للرفع على GitHub Pages: ارفع هذا الملف نفسه باسم index.html في مستودع جديد، ثم فعّل Pages من الإعدادات.</p></div></section>
+</main>
+<script>
+const surahs=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+const sel=document.getElementById('surah'); surahs.forEach(s=>{let o=document.createElement('option');o.textContent=s;sel.appendChild(o)});
+let data=JSON.parse(localStorage.getItem('rafiq')||'null')||{notes:[{text:'لماذا استعمل القرآن لفظ «السفينة» في الكهف 71؟',surah:'الكهف',ayah:71,type:'سؤال تفسيري',tags:'الكهف, بلاغة',date:new Date().toISOString(),pinned:true},{text:'إعراب «خلف» في مريم 59',surah:'مريم',ayah:59,type:'إعراب',tags:'نحو',date:new Date().toISOString()},{text:'أثر آية الكهف في نفسي اليوم - طمأنينة عجيبة',surah:'الكهف',ayah:'',type:'خاطرة وجدانية',tags:'خاطرة',date:new Date().toISOString()}],files:[{title:'دقة التعبير القرآني',desc:'جمع مواضع دقة اختيار الألفاظ',notes:[]},{title:'القصص القرآني',desc:'ربط القصص بين السور',notes:[]}],khatmas:[],audios:[]};
+function persist(){localStorage.setItem('rafiq',JSON.stringify(data))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(b.dataset.tab).classList.remove('hidden');render()});
+document.getElementById('txt').oninput=e=>{let v=e.target.value;let s='';if(v.includes('لماذا')||v.includes('؟'))s='اقتراح تلقائي: سؤال تفسيري';else if(v.includes('إعراب'))s='اقتراح تلقائي: إعراب';else if(v.includes('شعرت')||v.includes('أحسست'))s='اقتراح تلقائي: خاطرة وجدانية';document.getElementById('suggest').textContent=s;if(s)document.getElementById('type').value=s.replace('اقتراح تلقائي: ','')};
+function saveNote(){let t=document.getElementById('txt').value.trim();if(!t)return alert('اكتب الملاحظة أولاً');data.notes.unshift({text:t,surah:sel.value,ayah:document.getElementById('ayah').value,tags:document.getElementById('tags').value,type:document.getElementById('type').value,date:new Date().toISOString()});persist();document.getElementById('txt').value='';alert('تم الحفظ ✅');render()}
+let rec,chunks=[];async function startRec(){try{let st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{let b=new Blob(chunks,{type:'audio/webm'});let u=URL.createObjectURL(b);data.audios.push({url:u,date:new Date().toISOString()});persist();renderAudios()};rec.start();document.getElementById('recStatus').textContent='🔴 جارٍ التسجيل...'}catch(e){alert('اسمح بالميكروفون من المتصفح')}}function stopRec(){if(rec)rec.stop();document.getElementById('recStatus').textContent='تم حفظ التسجيل الصوتي'}
+function renderAudios(){document.getElementById('audios').innerHTML=data.audios.map(a=>`<audio controls src="${a.url}" style="width:100%;margin-top:8px"></audio>`).join('')}
+function render(){let q=(document.getElementById('search')?.value||'').toLowerCase();let list=data.notes.filter(n=>(n.text+n.tags+n.surah).toLowerCase().includes(q));
+document.getElementById('stats').textContent=`إجمالي الملاحظات: ${data.notes.length} | أسئلة: ${data.notes.filter(n=>n.type.includes('سؤال')).length} | تحتاج تحقق: ${data.notes.filter(n=>n.type.includes('تحقق')).length}`;
+document.getElementById('list').innerHTML=list.map((n,i)=>`<div class="card note"><b>${n.text}</b><div><span class="badge">${n.type}</span>${n.surah?`<span class="badge">${n.surah} ${n.ayah||''}</span>`:''}${n.tags?`<span class="badge">${n.tags}</span>`:''}</div><div class="orig">📝 نصك الأصلي - لم يُعدَّل<br><span class="small">${new Date(n.date).toLocaleString('ar-EG')}</span></div><div style="margin-top:8px"><button class="ghost" onclick="addToFile(${data.notes.indexOf(n)})">إضافة لملف موضوعي</button> <button class="ghost" onclick="delNote(${data.notes.indexOf(n)})">حذف</button></div></div>`).join('')||'<p>لا توجد ملاحظات</p>';
+document.getElementById('fileList').innerHTML=data.files.map((f,i)=>`<div class="card"><h3>${f.title}</h3><p>${f.desc}</p><p class="small">ملاحظات مرتبطة: ${f.notes.length}</p></div>`).join('');
+document.getElementById('khatmaList').innerHTML=data.khatmas.map(k=>`<div class="card"><b>${k.name}</b> - ${k.ayat} آية - ${new Date(k.date).toLocaleDateString('ar-EG')}</div>`).join('')||'<p>لا توجد ختمات بعد</p>';renderAudios()}
+function delNote(i){if(confirm('حذف الملاحظة؟')){data.notes.splice(i,1);persist();render()}}
+function addFile(){let t=document.getElementById('ftitle').value.trim();if(!t)return alert('اكتب عنوان الملف');data.files.push({title:t,desc:document.getElementById('fdesc').value,notes:[]});persist();render();alert('تم إنشاء الملف')}
+function addToFile(i){let f=prompt('اختر رقم الملف:\n'+data.files.map((x,ix)=>`${ix+1} - ${x.title}`).join('\n'));if(f){data.files[+f-1].notes.push(data.notes[i].text);persist();render();alert('تم الربط بالملف')}}
+function addKhatma(){let n=document.getElementById('kname').value||'ختمة جديدة';data.khatmas.push({name:n,ayat:+document.getElementById('kayat').value||0,date:new Date().toISOString()});persist();render();alert('تم تسجيل الجلسة')}
+function genReport(){let open=data.notes.filter(n=>n.type.includes('سؤال')).length;document.getElementById('reportOut').innerHTML=`<div class="card"><h3>تقرير ${new Date().toLocaleDateString('ar-EG')}</h3><ul><li>📌 ملاحظات جديدة: ${data.notes.length}</li><li>❓ أسئلة مفتوحة (تحتاج بحث): ${open} - <b>مسألة مفتوحة</b></li><li>⚠️ تحتاج تحقق: ${data.notes.filter(n=>n.type.includes('تحقق')).length}</li><li>📖 ملفات موضوعية: ${data.files.length}</li><li>📚 ختمات: ${data.khatmas.length} - إجمالي آيات: ${data.khatmas.reduce((a,k)=>a+k.ayat,0)}</li><li>💡 اجتهاد شخصي: ملاحظاتك الأصلية محفوظة كما كتبتها ولم تُستبدل</li></ul></div>`}
+function exportData(){let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rafiq-backup.json';a.click()}
+function importData(e){let f=e.target.files[0];let r=new FileReader();r.onload=()=>{data=JSON.parse(r.result);persist();render();alert('تمت الاستعادة')};r.readAsText(f)}
+render();
+</script></body></html>
